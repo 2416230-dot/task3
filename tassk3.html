@@ -1,0 +1,203 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Tic-Tac-Toe vs Computer</title>
+
+  <style>
+    body {
+      background-color: #0b0c10;
+      color: white;
+      font-family: 'Poppins', sans-serif;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      height: 100vh;
+      margin: 0;
+    }
+
+    h1 {
+      color: #66fcf1;
+      font-size: 2.5rem;
+      margin-bottom: 20px;
+    }
+
+    .board {
+      display: grid;
+      grid-template-columns: repeat(3, 100px);
+      grid-template-rows: repeat(3, 100px);
+      gap: 10px;
+    }
+
+    .cell {
+      background-color: #1f2833;
+      border: 2px solid #45a29e;
+      font-size: 2rem;
+      color: #66fcf1;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      transition: background-color 0.3s;
+      border-radius: 10px;
+    }
+
+    .cell:hover {
+      background-color: #45a29e;
+      color: #0b0c10;
+    }
+
+    #status {
+      margin-top: 20px;
+      font-size: 1.3rem;
+      color: #ffffff;
+    }
+
+    button {
+      margin-top: 15px;
+      padding: 10px 20px;
+      border: none;
+      background-color: #66fcf1;
+      color: #0b0c10;
+      font-weight: bold;
+      font-size: 1rem;
+      border-radius: 5px;
+      cursor: pointer;
+      transition: 0.3s;
+    }
+
+    button:hover {
+      background-color: #45a29e;
+    }
+  </style>
+</head>
+<body>
+  <h1>Tic-Tac-Toe vs Computer</h1>
+  <div class="board" id="board"></div>
+  <div id="status">Your turn (X)</div>
+  <button onclick="resetGame()">Restart Game</button>
+
+  <script>
+    const board = document.getElementById('board');
+    const statusText = document.getElementById('status');
+    let cells = ['', '', '', '', '', '', '', '', ''];
+    let gameActive = true;
+
+    // Create game board dynamically
+    function createBoard() {
+      board.innerHTML = '';
+      cells.forEach((_, index) => {
+        const cell = document.createElement('div');
+        cell.classList.add('cell');
+        cell.addEventListener('click', () => handleClick(index));
+        cell.textContent = cells[index];
+        board.appendChild(cell);
+      });
+    }
+
+    // Player's move
+    function handleClick(index) {
+      if (!gameActive || cells[index] !== '') return;
+
+      cells[index] = 'X';
+      createBoard();
+      if (checkWinner('X')) {
+        statusText.textContent = '🎉 You Win!';
+        gameActive = false;
+        return;
+      }
+
+      if (!cells.includes('')) {
+        statusText.textContent = "It's a Draw!";
+        gameActive = false;
+        return;
+      }
+
+      statusText.textContent = 'Computer is thinking...';
+      setTimeout(computerMove, 600); // slight delay for realism
+    }
+
+    // Computer's move (simple AI)
+    function computerMove() {
+      // Try to win
+      for (let i = 0; i < cells.length; i++) {
+        if (cells[i] === '') {
+          cells[i] = 'O';
+          if (checkWinner('O')) {
+            createBoard();
+            statusText.textContent = '💻 Computer Wins!';
+            gameActive = false;
+            return;
+          }
+          cells[i] = '';
+        }
+      }
+
+      // Try to block player's win
+      for (let i = 0; i < cells.length; i++) {
+        if (cells[i] === '') {
+          cells[i] = 'X';
+          if (checkWinner('X')) {
+            cells[i] = 'O';
+            createBoard();
+            if (checkWinner('O')) {
+              statusText.textContent = '💻 Computer Wins!';
+              gameActive = false;
+            } else {
+              statusText.textContent = "Your turn (X)";
+            }
+            return;
+          }
+          cells[i] = '';
+        }
+      }
+
+      // Else, play random move
+      let emptyCells = cells.map((v, i) => (v === '' ? i : null)).filter(v => v !== null);
+      if (emptyCells.length === 0) return;
+
+      const randomIndex = emptyCells[Math.floor(Math.random() * emptyCells.length)];
+      cells[randomIndex] = 'O';
+      createBoard();
+
+      if (checkWinner('O')) {
+        statusText.textContent = '💻 Computer Wins!';
+        gameActive = false;
+        return;
+      }
+
+      if (!cells.includes('')) {
+        statusText.textContent = "It's a Draw!";
+        gameActive = false;
+        return;
+      }
+
+      statusText.textContent = 'Your turn (X)';
+    }
+
+    // Check winner function
+    function checkWinner(player) {
+      const winPatterns = [
+        [0,1,2], [3,4,5], [6,7,8],
+        [0,3,6], [1,4,7], [2,5,8],
+        [0,4,8], [2,4,6]
+      ];
+      return winPatterns.some(pattern => 
+        pattern.every(index => cells[index] === player)
+      );
+    }
+
+    // Reset game
+    function resetGame() {
+      cells = ['', '', '', '', '', '', '', '', ''];
+      gameActive = true;
+      statusText.textContent = 'Your turn (X)';
+      createBoard();
+    }
+
+    createBoard();
+  </script>
+</body>
+</html>
